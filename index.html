@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 2 Lesson 16 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Freehand&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kantumruy Pro', 'Noto Sans KR', sans-serif; background-color: #f0f2f5; }
+        .korean { font-family: 'Noto Sans KR', sans-serif; }
+        .quiz-card { transition: all 0.3s ease; }
+        .option-btn { transition: all 0.2s; border: 2px solid #e5e7eb; }
+        .option-btn:hover:not(:disabled) { border-color: #3b82f6; background-color: #eff6ff; }
+        .option-btn.correct { border-color: #10b981; background-color: #ecfdf5; color: #065f46; }
+        .option-btn.incorrect { border-color: #ef4444; background-color: #fef2f2; color: #991b1b; }
+        .glass-morphism { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        @keyframes bounce-subtle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        .animate-bounce-subtle { animation: bounce-subtle 2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Header -->
+    <nav class="sticky top-0 z-50 bg-indigo-700 text-white shadow-lg p-4">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-graduation-cap text-2xl text-yellow-400"></i>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-white">KIIP L2 - Lesson 16</h1>
+                    <p class="text-xs text-indigo-200">그 행사에는 가족이나 친구를 데려가도 되거든요</p>
+                </div>
+            </div>
+            <div id="score-display" class="bg-indigo-800 px-4 py-1 rounded-full text-sm font-bold">
+                ពិន្ទុ: 0/30
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto mt-6 px-4">
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+            <div id="progress-bar" class="bg-yellow-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container">
+            <!-- Start Screen -->
+            <div id="start-screen" class="bg-white rounded-3xl shadow-xl p-8 text-center">
+                <div class="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-play text-4xl text-indigo-600 ml-2"></i>
+                </div>
+                <h2 class="text-2xl font-bold mb-4">តេស្តសមត្ថភាពមេរៀនទី ១៦</h2>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                    មេរៀននេះផ្តោតលើពាក្យសព្ទអំពី "កម្មវិធីបុណ្យ និងការចូលរួម" <br>
+                    និងវេយ្យាករណ៍ <span class="font-bold text-indigo-600">-을</span> និង <span class="font-bold text-indigo-600">-거든요</span>។
+                </p>
+                <button onclick="quizManager.start()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg transform active:scale-95 transition-all text-xl">
+                    ចាប់ផ្តើមធ្វើតេស្ត
+                </button>
+            </div>
+        </div>
+
+        <!-- Power-ups Bar (Floating) -->
+        <div id="powerups" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 w-full max-w-md px-4 flex justify-between gap-2 z-40">
+            <button onclick="quizManager.usePowerUp('translate')" class="power-btn flex-1 bg-white border-2 border-indigo-500 rounded-xl py-2 px-1 text-xs font-bold shadow-lg flex flex-col items-center">
+                <i class="fas fa-language text-indigo-600 mb-1"></i> បកប្រែសំណួរ
+            </button>
+            <button onclick="quizManager.usePowerUp('fiftyFifty')" class="power-btn flex-1 bg-white border-2 border-green-500 rounded-xl py-2 px-1 text-xs font-bold shadow-lg flex flex-col items-center">
+                <i class="fas fa-adjust text-green-600 mb-1"></i> កាត់ ៥០/៥០
+            </button>
+            <button onclick="quizManager.usePowerUp('hint')" class="power-btn flex-1 bg-white border-2 border-yellow-500 rounded-xl py-2 px-1 text-xs font-bold shadow-lg flex flex-col items-center">
+                <i class="fas fa-eye text-yellow-600 mb-1"></i> បកប្រែចម្លើយ
+            </button>
+        </div>
+    </main>
+
+    <script>
+        const quizData = [
+            // Part 1: Vocabulary & Grammar (1-10)
+            {
+                q: "다음에 들어갈 알맞은 말을 고르세요.\n이번 주말에 세계인의 날 (      )이/가 열려요.",
+                options: ["일시", "행사", "신청", "준비물"],
+                correct: 1,
+                translation: "តើពាក្យណាដែលត្រឹមត្រូវសម្រាប់ដាក់ក្នុងចន្លោះ?\nនៅចុងសប្តាហ៍នេះ (........) ទិវាជនបរទេសពិភពលោកនឹងត្រូវបានប្រារព្ធឡើង។",
+                optTrans: ["កាលបរិច្ឆេទ", "កម្មវិធី/ព្រឹត្តិការណ៍", "ការចុះឈ្មោះ", "សម្ភារៈត្រៀម"],
+                explain: "<b>행사</b> មានន័យថា កម្មវិធី ឬព្រឹត្តិការណ៍។ ក្នុងប្រយោគនេះគេចង់និយាយពី 'កម្មវិធីទិវាជនបរទេសពិភពលោក'។",
+                audio: "이번 주말에 세계인의 날 행사가 열려요."
+            },
+            {
+                q: "밑줄 친 부분과 뜻이 비슷한 것을 고르세요.\n고향 친구를 축제에 <u>데리고 갔어요</u>.",
+                options: ["불러 왔어요", "함께 갔어요", "모시고 갔어요", "보내 줬어요"],
+                correct: 1,
+                translation: "ជ្រើសរើសពាក្យដែលមានន័យប្រហាក់ប្រហែលនឹងពាក្យដែលបានគូសបន្ទាត់ក្រោម។\nខ្ញុំបាន <u>នាំ</u> មិត្តភក្តិរួមជាតិទៅកម្មវិធីបុណ្យ។",
+                optTrans: ["ហៅមក", "ទៅជាមួយគ្នា", "នាំទៅ (គួរសមសម្រាប់មនុស្សចាស់)", "ផ្ញើឱ្យ"],
+                explain: "<b>데리고 가다</b> មានន័យថា 'នាំទៅ'។ ពាក្យដែលមានន័យស្រដៀងបំផុតគឺ <b>함께 가다</b> (ទៅជាមួយគ្នា)។",
+                audio: "고향 친구를 축제에 데리고 갔어요."
+            },
+            {
+                q: "가: 축제에 가려면 미리 (      )을/를 해야 돼요?\n나: 네, 홈페이지에서 하면 돼요.",
+                options: ["신청", "취소", "체험", "구경"],
+                correct: 0,
+                translation: "តើត្រូវបំពេញពាក្យអ្វី?\nក៖ ដើម្បីទៅកម្មវិធីបុណ្យ តើត្រូវ (........) ជាមុនឬទេ?\nខ៖ បាទ អាចធ្វើតាមគេហទំព័របាន។",
+                optTrans: ["ចុះឈ្មោះ", "បោះបង់", "ការពិសោធន៍/សាកល្បង", "ការទស្សនា"],
+                explain: "ដើម្បីចូលរួមកម្មវិធីផ្សេងៗ ជាទូទៅគេត្រូវ <b>신청하다</b> (ចុះឈ្មោះ/ដាក់ពាក្យ) ជាមុន។",
+                audio: "축제에 가려면 미리 신청을 해야 돼요?"
+            },
+            {
+                q: "가: 이번 행사는 어디에서 해요?\n나: (      )은/는 시청 앞 광장이에요.",
+                options: ["일시", "기념품", "장소", "참가비"],
+                correct: 2,
+                translation: "តើត្រូវបំពេញពាក្យអ្វី?\nក៖ តើកម្មវិធីលើកនេះធ្វើនៅឯណា?\nខ៖ (........) គឺនៅទីធ្លាមុខសាលាក្រុង។",
+                optTrans: ["កាលបរិច្ឆេទ", "វត្ថុអនុស្សាវរីយ៍", "ទីកន្លែង", "តម្លៃចូលរួម"],
+                explain: "សំណួរ '어디' (ឯណា) សួររកទីតាំង ដូច្នេះចម្លើយគឺ <b>장소</b> (ទីកន្លែង)។",
+                audio: "이번 행사는 어디에서 해요? 장소는 시청 앞 광장이에요."
+            },
+            {
+                q: "가: 민수 씨, 왜 그렇게 일찍 가요?\n나: 내일 시험이 (      ).",
+                options: ["있거든요", "있으니까", "있지만", "있어서"],
+                correct: 0,
+                translation: "បំពេញវេយ្យាករណ៍ឱ្យត្រឹមត្រូវ៖\nក៖ មីនស៊ូ ហេតុអ្វីបានជាទៅផ្ទះលឿនម្ល៉េះ?\nខ៖ (ព្រោះថា) ស្អែកខ្ញុំមានប្រឡង។",
+                optTrans: ["មាន (ព្រោះថា-ប្រាប់ហេតុផល)", "មាន ដូច្នេះ", "មាន ប៉ុន្តែ", "មាន ពីព្រោះ"],
+                explain: "វេយ្យាករណ៍ <b>-거든요</b> ប្រើសម្រាប់ប្រាប់ហេតុផលដែលអ្នកស្តាប់មិនទាន់ដឹង ជាការឆ្លើយតបនឹងសំណួរ '왜'។",
+                audio: "내일 시험이 있거든요."
+            },
+            {
+                q: "다음에 들어갈 알맞은 말을 고르세요.\n제가 제일 좋아하는 가수가 (      ) 노래예요.",
+                options: ["부른", "부르는", "부를", "불렀던"],
+                correct: 1,
+                translation: "តើពាក្យណាត្រឹមត្រូវ?\nវាគឺជាចម្រៀងដែលតារាចម្រៀងដែលខ្ញុំចូលចិត្តជាងគេ (........)។",
+                optTrans: ["បានច្រៀង (អតីត)", "ច្រៀង (បច្ចុប្បន្ន/ទូទៅ)", "នឹងច្រៀង", "ធ្លាប់បានច្រៀង"],
+                explain: "ក្នុងមេរៀននេះ ការប្រើ <b>-는</b> (ទម្រង់គុណនាមបច្ចុប្បន្ន) សម្រាប់បញ្ជាក់នាម 노래។ '노래하는 사람' ឬ '부르는 노래'។",
+                audio: "제가 제일 좋아하는 가수가 부르는 노래예요."
+            },
+            {
+                q: "가: 저 식당에 사람이 정말 많네요.\n나: 저 식당 음식이 정말 (      ).",
+                options: ["맛있었거든요", "맛있거든요", "맛있을 거거든요", "맛있으니까"],
+                correct: 1,
+                translation: "បំពេញចន្លោះ៖\nក៖ ហាងនោះមនុស្សច្រើនណាស់ណ៎។\nខ៖ (ព្រោះថា) ម្ហូបនៅហាងនោះពិតជាឆ្ងាញ់។",
+                optTrans: ["ធ្លាប់ឆ្ងាញ់", "ឆ្ងាញ់ (ប្រាប់ហេតុផល)", "នឹងឆ្ងាញ់", "ឆ្ងាញ់ ដូច្នេះ"],
+                explain: "ប្រើ <b>-거든요</b> ដើម្បីពន្យល់ហេតុផលថាហេតុអ្វីបានជាមនុស្សច្រើន។",
+                audio: "저 식당 음식이 정말 맛있거든요."
+            },
+            {
+                q: "밑줄 친 부분의 사용이 틀린 것을 고르세요.",
+                options: [
+                    "어제 늦게 잤거든요.",
+                    "저는 한국 음식을 좋아하거든요.",
+                    "왜 학교에 안 갔거든요?",
+                    "비가 오니까 우산을 가져가야 하거든요."
+                ],
+                correct: 2,
+                translation: "ជ្រើសរើសប្រយោគដែលប្រើប្រាស់ 'ខុស'។",
+                optTrans: ["ម្សិលមិញដេកយឺត (ព្រោះថា)", "ខ្ញុំចូលចិត្តម្ហូបកូរ៉េ (ព្រោះថា)", "ហេតុអ្វីបានជាមិនទៅសាលា? (ប្រើទម្រង់ខុស)", "ត្រូវយកឆ័ត្រទៅតាម ព្រោះភ្លៀងធ្លាក់"],
+                explain: "<b>-거든요</b> មិនអាចប្រើក្នុងប្រយោគសំណួរបានទេ។ វាប្រើសម្រាប់តែប្រយោគស្របដើម្បីប្រាប់ហេតុផលប៉ុណ្ណោះ។",
+                audio: "왜 학교에 안 갔거든요?"
+            },
+            {
+                q: "다음에 들어갈 알맞은 말을 고르세요.\n오늘 저녁에 (      ) 음식을 준비했어요.",
+                options: ["먹는", "먹을", "먹은", "먹어서"],
+                correct: 1,
+                translation: "បំពេញចន្លោះ៖\nខ្ញុំបានត្រៀមម្ហូបសម្រាប់ (........) នៅល្ងាចនេះ។",
+                optTrans: ["កំពុងញ៉ាំ", "សម្រាប់ញ៉ាំ (អនាគត/គោលបំណង)", "បានញ៉ាំរួច", "ព្រោះញ៉ាំ"],
+                explain: "<b>-을/ㄹ</b> ប្រើសម្រាប់បញ្ជាក់នាមដែលនឹងកើតឡើង ឬសម្រាប់ធ្វើអ្វីមួយ។ 먹을 음식 = ម្ហូបសម្រាប់ញ៉ាំ។",
+                audio: "오늘 저녁에 먹을 음식을 준비했어요."
+            },
+            {
+                q: "가: 이 영화가 재미있을까요?\n나: 네, 친구들이 (      ) 영화라고 했어요.",
+                options: ["보는", "볼", "본", "보던"],
+                correct: 2,
+                translation: "បំពេញចន្លោះ៖\nក៖ តើរឿងនេះសប្បាយមើលទេ?\nខ៖ បាទ មិត្តភក្តិខ្ញុំប្រាប់ថាជារឿងដែលពួកគេ (........) រួចហើយ (ហើយសប្បាយ)។",
+                optTrans: ["កំពុងមើល", "នឹងមើល", "បានមើលរួច", "ធ្លាប់មើល"],
+                explain: "ប្រើ <b>-ㄴ/은</b> ដើម្បីបញ្ជាក់សកម្មភាពដែលបានបញ្ចប់រួចហើយ (អតីតកាល)។ 본 영화 = រឿងដែលបានមើលរួច។",
+                audio: "네, 친구들이 본 영화라고 했어요."
+            },
+
+            // Part 2: Reading Comprehension (11-25)
+            {
+                q: "[11-12] 다음 글을 읽고 물음에 답하세요.\n\n<세계인의 날 행사 안내>\n일시: 5월 20일 오후 1시 ~ 5시\n장소: 한국공원\n내용: 세계 요리 체험, 전통 공연 구경\n기타: 참가비 무료, 기념품 증정\n\n11. 이 행사는 언제 합니까?",
+                options: ["5월 20일 오전", "5월 20일 오후", "한국공원", "전전통 공연"],
+                correct: 1,
+                translation: "អានអត្ថបទខាងលើ រួចឆ្លើយសំណួរ៖\n១១. តើកម្មវិធីនេះធ្វើឡើងនៅពេលណា?",
+                optTrans: ["ថ្ងៃទី ២០ ឧសភា ពេលព្រឹក", "ថ្ងៃទី ២០ ឧសភា ពេលរសៀល", "សួនច្បារកូរ៉េ", "ការសម្តែងប្រពៃណី"],
+                explain: "ក្នុងអត្ថបទបញ្ជាក់ថា <b>오후 1시 ~ 5시</b> ដូច្នេះគឺនៅពេលរសៀល (오후)។",
+                audio: "일시: 오월 이십일 오후 한 시부터 다섯 시까지입니다."
+            },
+            {
+                q: "12. 이 행사의 내용으로 맞지 않는 것은 무엇입니까?",
+                options: ["여러 나라의 음식을 먹어 볼 수 있습니다.", "전통 공연을 볼 수 있습니다.", "돈을 내고 참가해야 합니다.", "기념품을 받을 수 있습니다."],
+                correct: 2,
+                translation: "១២. តើចំណុចណា 'មិនត្រឹមត្រូវ' អំពីកម្មវិធីនេះ?",
+                optTrans: ["អាចសាកញ៉ាំម្ហូបច្រើនប្រទេស", "អាចមើលការសម្តែងប្រពៃណី", "ត្រូវបង់ប្រាក់ដើម្បីចូលរួម", "អាចទទួលបានវត្ថុអនុស្សាវរីយ៍"],
+                explain: "ក្នុងអត្ថបទសរសេរថា <b>참가비 무료</b> (តម្លៃចូលរួមគឺឥតគិតថ្លៃ) ដូច្នេះការដែលថាត្រូវបង់ប្រាក់គឺខុសហើយ។",
+                audio: "참가비는 무료입니다."
+            },
+            {
+                q: "[13-14] 다음 글을 읽고 질문에 답하세요.\n\n민수 씨, 이번 주 토요일에 우리 집에서 파티를 하려고 해요. 맛있는 음식도 많이 만들 거거든요. 시간이 있으면 우리 집에 놀러 오세요. 가족이나 친구를 데려와도 돼요.\n\n13. 이 글을 쓴 이유는 무엇입니까?",
+                options: ["음식을 가르쳐 주려고", "파티에 초대하려고", "가족을 소개하려고", "이사 도와달라고"],
+                correct: 1,
+                translation: "អានអត្ថបទ រួចឆ្លើយសំណួរ៖\n១៣. តើគោលបំណងនៃអត្ថបទនេះគឺអ្វី?",
+                optTrans: ["ដើម្បីបង្រៀនធ្វើម្ហូប", "ដើម្បីអញ្ជើញទៅកម្មវិធីជប់លៀង", "ដើម្បីណែនាំគ្រួសារ", "ដើម្បីឱ្យជួយរើផ្ទះ"],
+                explain: "អត្ថបទនេះនិយាយអំពីការធ្វើ 파티 (ជប់លៀង) និងការហៅមិត្តភក្តិមកលេង (놀러 오세요) គឺជាការអញ្ជើញ (초대)។",
+                audio: "민수 씨, 이번 주 토요일에 우리 집에서 파티를 하려고 해요."
+            },
+            {
+                q: "14. 글의 내용과 같은 것은 무엇입니까?",
+                options: ["파티는 일요일에 합니다.", "민수 씨가 음식을 만듭니다.", "혼자서만 가야 합니다.", "파티에서 맛있는 음식을 먹을 것입니다."],
+                correct: 3,
+                translation: "១៤. តើចំណុចណាដែល 'ត្រូវ' ទៅនឹងអត្ថបទ?",
+                optTrans: ["ជប់លៀងធ្វើនៅថ្ងៃអាទិត្យ", "មីនស៊ូ ជាអ្នកធ្វើម្ហូប", "ត្រូវទៅម្នាក់ឯងប៉ុណ្ណោះ", "នឹងបានញ៉ាំម្ហូបឆ្ងាញ់ៗនៅកម្មវិធី"],
+                explain: "អត្ថបទនិយាយថា '맛있는 음식도 많이 만들 거거든요' ដូច្នេះនឹងមានម្ហូបឆ្ងាញ់ៗញ៉ាំ។",
+                audio: "맛있는 음식도 많이 만들 거거든요."
+            },
+            {
+                q: "15. 다음 문장의 의미와 같은 것은?\n'전통 공연을 볼 수 있을 것 같아요.'",
+                options: ["공연을 꼭 봐야 해요.", "공연을 볼 수 있는지 잘 몰라요.", "아마 공연을 볼 수 있을 거예요.", "공연을 본 적이 있어요."],
+                correct: 2,
+                translation: "ជ្រើសរើសប្រយោគដែលមានន័យដូចគ្នា៖\n'ខ្ញុំគិតថាប្រហែលជាអាចមើលការសម្តែងប្រពៃណីបាន។'",
+                optTrans: ["ត្រូវតែមើលការសម្តែងឱ្យបាន", "មិនដឹងថាអាចមើលបានឬអត់ទេ", "ប្រហែលជាអាចមើលបាន", "ធ្លាប់មើលការសម្តែង"],
+                explain: "<b>-(으)ㄹ 것 같다</b> ជាការស្មាន (Guessing/Probability) ដែលមានន័យស្រដៀងនឹង <b>아마 ~을 거예요</b>។",
+                audio: "아마 공연을 볼 수 있을 거예요."
+            },
+            {
+                q: "16. 다음 중 '축제'와 관계있는 단어가 아닌 것은?",
+                options: ["구경하다", "공연", "신청하다", "수업하다"],
+                correct: 3,
+                translation: "តើពាក្យណាដែល 'មិនពាក់ព័ន្ធ' នឹងពាក្យ '축제' (កម្មវិធីបុណ្យ)?",
+                optTrans: ["ទស្សនា", "ការសម្តែង", "ចុះឈ្មោះ", "រៀនមេរៀន"],
+                explain: "<b>수업하다</b> (រៀន) គឺពាក់ព័ន្ធនឹងសាលារៀន មិនមែនកម្មវិធីបុណ្យ (축제) ទេ។",
+                audio: "축제와 관계없는 단어는 수업하다입니다."
+            },
+            {
+                q: "17. [빈칸] 다음을 완성하세요.\n가: 이번 행사에 (      ) 것이 많아요?\n나: 네, 볼거리가 아주 많아요.",
+                options: ["볼", "보는", "본", "봤던"],
+                correct: 0,
+                translation: "បំពេញចន្លោះ៖\nក៖ តើក្នុងកម្មវិធីលើកនេះមានអ្វី (........) ច្រើនទេ?\nខ៖ បាទ មានរបស់មើលច្រើនណាស់។",
+                optTrans: ["នឹងមើល/សម្រាប់មើល", "កំពុងមើល", "បានមើល", "ធ្លាប់មើល"],
+                explain: "<b>볼 것</b> មានន័យថា 'របស់សម្រាប់មើល' (things to see)។",
+                audio: "이번 행사에 볼 것이 많아요?"
+            },
+            {
+                q: "18. 글의 내용과 다른 것을 고르세요.\n\n외국인 친구들과 함께하는 걷기 대회가 이번 주 일요일 오전 10시에 남산에서 열립니다. 참가하고 싶은 분은 금요일까지 홈페이지에서 신청해 주세요.",
+                options: ["걷기 대회는 오전 10시에 시작합니다.", "신청은 금요일까지 해야 합니다.", "남산에서 행사를 합니다.", "이 행사는 평일에 합니다."],
+                correct: 3,
+                translation: "ជ្រើសរើសចម្លើយដែល 'ខុស' ពីអត្ថបទ៖\nកម្មវិធីដើរប្រកួតជាមួយមិត្តភក្តិបរទេសនឹងប្រារព្ធឡើងនៅភ្នំណាមសាន ថ្ងៃអាទិត្យនេះ ម៉ោង ១០ ព្រឹក។ អ្នកចង់ចូលរួម សូមចុះឈ្មោះតាមវេបសាយត្រឹមថ្ងៃសុក្រ។",
+                optTrans: ["ការដើរប្រកួតចាប់ផ្តើមម៉ោង ១០ ព្រឹក", "ត្រូវចុះឈ្មោះត្រឹមថ្ងៃសុក្រ", "កម្មវិធីធ្វើនៅភ្នំណាមសាន", "កម្មវិធីនេះធ្វើនៅថ្ងៃធ្វើការ"],
+                explain: "ក្នុងអត្ថបទថា <b>일요일</b> (ថ្ងៃអាទិត្យ) មិនមែន <b>평일</b> (ថ្ងៃធ្វើការ) ទេ។",
+                audio: "이 행사는 평일에 하는 것이 아니라 일요일에 합니다."
+            },
+            {
+                q: "19. 밑줄 친 표현이 맞는 것은?\n가: 이 신발 어때요?\n나: 디자인도 (      ) 값도 싸요.",
+                options: ["예쁘거든", "예쁘고", "예쁘지만", "예쁘니까"],
+                correct: 1,
+                translation: "ជ្រើសរើសពាក្យត្រឹមត្រូវ៖\nក៖ តើស្បែកជើងនេះយ៉ាងម៉េចដែរ?\nខ៖ ម៉ូដក៏ (........) តម្លៃក៏ថោក។",
+                optTrans: ["ព្រោះស្អាត", "ស្អាត ហើយ...", "ស្អាត ប៉ុន្តែ", "ស្អាត ដូច្នេះ"],
+                explain: "ប្រើ <b>-고</b> ដើម្បីភ្ជាប់គុណនាមពីរដែលស្របគ្នា (ស្អាត និងថោក)។",
+                audio: "디자인도 예쁘고 값도 싸요."
+            },
+            {
+                q: "20. 다음 문장을 완성하세요.\n가: 왜 주말에 학교에 가요?\n나: 동아리 (      )이/가 있거든요.",
+                options: ["공부", "회의", "모임", "숙제"],
+                correct: 2,
+                translation: "បំពេញចន្លោះ៖\nក៖ ហេតុអ្វីបានជាទៅសាលានៅចុងសប្តាហ៍?\nខ៖ (ព្រោះថា) មាន (........) ក្លឹបសិល្បៈ/ចំណូលចិត្ត។",
+                optTrans: ["ការរៀន", "ការប្រជុំ", "ការជួបជុំ/ការប្រមូលផ្តុំ", "កិច្ចការផ្ទះ"],
+                explain: "<b>동아리 모임</b> គឺជាការជួបជុំគ្នានៃសមាជិកក្លឹប។",
+                audio: "동아리 모임이 있거든요."
+            },
+            {
+                q: "21. '행사'와 의미가 가장 가까운 것은?",
+                options: ["파티", "이벤트", "준비", "여행"],
+                correct: 1,
+                translation: "តើពាក្យណាមានន័យកៀកនឹងពាក្យ '행사' (Event)?",
+                optTrans: ["ជប់លៀង", "ព្រឹត្តិការណ៍/Event", "ការត្រៀមខ្លួន", "ការដើរកម្សាន្ត"],
+                explain: "<b>이벤트</b> (Event) គឺជាពាក្យកម្ចីពីអង់គ្លេសដែលមានន័យដូចនឹង <b>행사</b>។",
+                audio: "행사와 의미가 가장 가까운 것은 이벤트입니다."
+            },
+            {
+                q: "22. 다음 중 맞지 않는 표현은?",
+                options: ["먹을 음식", "가고 곳", "볼 영화", "만날 친구"],
+                correct: 1,
+                translation: "តើការប្រើប្រាស់មួយណា 'ខុស'?",
+                optTrans: ["ម្ហូបសម្រាប់ញ៉ាំ", "កន្លែងដែលនឹងទៅ (ខុសទម្រង់)", "រឿងសម្រាប់មើល", "មិត្តភក្តិដែលនឹងត្រូវជួប"],
+                explain: "ទម្រង់ត្រឹមត្រូវគឺ <b>갈 곳</b> (លុប '고' ចេញ)។",
+                audio: "가고 곳이 아니라 갈 곳이 맞습니다."
+            },
+            {
+                q: "23. '친구를 데려오다'의 반대 의미와 가까운 것은?",
+                options: ["친구를 보내다", "친구를 만나다", "친구를 사귀다", "친구를 기다리다"],
+                correct: 0,
+                translation: "តើពាក្យណាមានន័យផ្ទុយនឹង 'នាំមិត្តភក្តិមក'?",
+                optTrans: ["បញ្ជូនមិត្តភក្តិទៅ/ឱ្យមិត្តត្រឡប់ទៅ", "ជួបមិត្តភក្តិ", "រាប់អានមិត្តភក្តិ", "រង់ចាំមិត្តភក្តិ"],
+                explain: "데려오다 (នាំមក) ផ្ទុយនឹង 보내다 (បញ្ជូនទៅ/ឱ្យត្រឡប់)។",
+                audio: "데려오다의 반대 의미는 보내다입니다."
+            },
+            {
+                q: "24. 빈칸에 알맞은 조사는?\n'가족(      ) 친구를 데려와도 됩니다.'",
+                options: ["이", "나", "가", "를"],
+                correct: 1,
+                translation: "តើត្រូវបំពេញឈ្នាប់ (Particle) មួយណា?\n'នាំគ្រួសារ (........) មិត្តភក្តិមកក៏បានដែរ។'",
+                optTrans: ["(ឈ្នាប់ប្រធាន)", "ឬ (or)", "(ឈ្នាប់ប្រធាន)", "(ឈ្នាប់កម្មបទ)"],
+                explain: "<b>-(이)나</b> ប្រើសម្រាប់ជ្រើសរើសរវាងនាមពីរ 'ឬ' (OR)។",
+                audio: "가족이나 친구를 데려와도 됩니다."
+            },
+            {
+                q: "25. 다음 중 '일시'의 뜻은?",
+                options: ["날짜와 시간", "장소와 위치", "이름과 나이", "음식과 음료"],
+                correct: 0,
+                translation: "តើពាក្យ '일시' មានន័យថាអ្វី?",
+                optTrans: ["ថ្ងៃខែ និងពេលវេលា", "ទីកន្លែង និងទីតាំង", "ឈ្មោះ និងអាយុ", "ម្ហូប និងភេសជ្ជៈ"],
+                explain: "<b>일시</b> (日時) មកពីពាក្យ 日 (ថ្ងៃ) និង 時 (ពេល) = កាលបរិច្ឆេទ និងពេលវេលា។",
+                audio: "일시는 날짜와 시간을 의미합니다."
+            },
+
+            // Part 3: Culture & Society (26-30)
+            {
+                q: "26. 한국에서 '세계인의 날'은 몇 월 며칠입니까?",
+                options: ["5월 5일", "5월 15일", "5월 20일", "5월 21일"],
+                correct: 2,
+                translation: "តើ 'ទិវាជនបរទេសពិភពលោក' (Together Day) នៅកូរ៉េ គឺថ្ងៃទីប៉ុន្មាន ខែប៉ុន្មាន?",
+                optTrans: ["៥ ឧសភា", "១៥ ឧសភា", "២០ ឧសភា", "២១ ឧសភា"],
+                explain: "យោងតាមសៀវភៅទំព័រ ១៨០ <b>세계인의 날</b> គឺថ្ងៃទី <b>២០ ខែឧសភា</b>។",
+                audio: "한국에서 세계인의 날은 오월 이십일입니다."
+            },
+            {
+                q: "27. '세계인의 날'을 만든 이유는 무엇입니까?",
+                options: ["외국인들끼리만 놀기 위해서", "한국인과 외국인이 서로 이해하고 잘 살기 위해서", "한국 음식을 팔기 위해서", "한국어를 가르치기 위해서"],
+                correct: 1,
+                translation: "តើគោលបំណងនៃការបង្កើត 'ទិវាជនបរទេសពិភពលោក' គឺដើម្បីអ្វី?",
+                optTrans: ["ដើម្បីឱ្យជនបរទេសលេងតែជាមួយគ្នា", "ដើម្បីឱ្យជនជាតិកូរ៉េ និងជនបរទេសយល់ចិត្តគ្នា និងរស់នៅជាមួយគ្នាបានល្អ", "ដើម្បីលក់ម្ហូបកូរ៉េ", "ដើម្បីបង្រៀនភាសាកូរ៉េ"],
+                explain: "គោលបំណងគឺការយល់ដឹងពីគ្នាទៅវិញទៅមក និងការរួមរស់ក្នុងសង្គមចម្រុះវប្បធម៌។",
+                audio: "한국인과 외국인이 서로 이해하고 잘 살기 위해서입니다."
+            },
+            {
+                q: "28. 다음 중 '세계인의 날' 행사에 대한 설명으로 틀린 것은?",
+                options: ["정부와 지방 자치 단체에서 행사를 엽니다.", "외국인들만 참여할 수 있습니다.", "다양한 문화 체험을 할 수 있습니다.", "보통 5월 20일 전후로 행사를 합니다."],
+                correct: 1,
+                translation: "តើការរៀបរាប់មួយណា 'ខុស' អំពីទិវាជនបរទេសពិភពលោក?",
+                optTrans: ["រដ្ឋាភិបាល និងអាជ្ញាធរមូលដ្ឋានជាអ្នករៀបចំ", "មានតែជនបរទេសប៉ុណ្ណោះដែលអាចចូលរួមបាន", "អាចសាកល្បងវប្បធម៌ចម្រុះបាន", "ជាទូទៅគេធ្វើកម្មវិធីនៅក្បែរថ្ងៃទី ២០ ឧសភា"],
+                explain: "មិនមែនមានតែជនបរទេសទេ គឺទាំងជនជាតិកូរ៉េ និងជនបរទេសអាចចូលរួមជាមួយគ្នាបាន។",
+                audio: "외국인들만 참여할 수 있는 것이 아니라 한국인도 참여할 수 있습니다."
+            },
+            {
+                q: "29. 한국 사회에서 다양한 문화를 존중하는 사회를 무엇이라고 합니까?",
+                options: ["단일 문화 사회", "다문화 사회", "전통 사회", "현대 사회"],
+                correct: 1,
+                translation: "ក្នុងសង្គមកូរ៉េ សង្គមដែលគោរពវប្បធម៌ចម្រុះត្រូវបានគេហៅថាអ្វី?",
+                optTrans: ["សង្គមវប្បធម៌តែមួយ", "សង្គមពហុវប្បធម៌ (Multicultural Society)", "សង្គមប្រពៃណី", "សង្គមសម័យទំនើប"],
+                explain: "<b>다문화 사회</b> (សង្គមពហុវប្បធម៌) គឺជាពាក្យដែលប្រើសម្រាប់សង្គមដែលមានវប្បធម៌ច្រើនរស់នៅជាមួយគ្នា។",
+                audio: "다양한 문화를 존중하는 사회를 다문화 사회라고 합니다."
+            },
+            {
+                q: "30. 세계인의 날 주간에는 어떤 활동을 주로 합니까?",
+                options: ["김치를 담급니다.", "세계 요리 축제와 공연을 합니다.", "추석 음식을 먹습니다.", "이사 집들이를 합니다."],
+                correct: 1,
+                translation: "ក្នុងសប្តាហ៍នៃទិវាជនបរទេសពិភពលោក តើគេតែងតែធ្វើសកម្មភាពអ្វីខ្លះ?",
+                optTrans: ["ធ្វើគីមឈី", "ធ្វើកម្មវិធីបុណ្យម្ហូបពិភពលោក និងការសម្តែងផ្សេងៗ", "ញ៉ាំម្ហូបបុណ្យជូសក់", "ធ្វើពិធីឡើងផ្ទះថ្មី"],
+                explain: "គេតែងតែមានកម្មវិធីបុណ្យម្ហូប (요리 축제) និងការសម្តែងសិល្បៈ (공연) ពីបណ្តាប្រទេសនីមួយៗ។",
+                audio: "세계 요리 축제와 공연을 합니다."
+            }
+        ];
+
+        const quizManager = {
+            currentIndex: 0,
+            score: 0,
+            isAnswered: false,
+            userAnswers: [],
+            powerUps: { translate: false, fiftyFifty: false, hint: false },
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('powerups').classList.remove('hidden');
+                this.renderQuestion();
+            },
+
+            renderQuestion() {
+                this.isAnswered = false;
+                const data = quizData[this.currentIndex];
+                const container = document.getElementById('quiz-container');
+                
+                // Update Progress
+                const progress = ((this.currentIndex) / quizData.length) * 100;
+                document.getElementById('progress-bar').style.width = `${progress}%`;
+                document.getElementById('score-display').innerText = `ពិន្ទុ: ${this.score}/${quizData.length}`;
+
+                let optionsHtml = data.options.map((opt, idx) => `
+                    <button onclick="quizManager.checkAnswer(${idx})" id="opt-${idx}" class="option-btn w-full p-4 rounded-2xl text-left bg-white shadow-sm mb-3 flex items-start space-x-3">
+                        <span class="bg-gray-100 text-gray-500 w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-bold">${idx + 1}</span>
+                        <div class="flex-1">
+                            <p class="korean font-medium text-lg">${opt}</p>
+                            <p id="hint-${idx}" class="text-sm text-blue-600 mt-1 hidden italic">${data.optTrans[idx]}</p>
+                        </div>
+                    </button>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="quiz-card bg-white rounded-3xl shadow-xl overflow-hidden animate-fadeIn">
+                        <div class="bg-indigo-50 p-6 border-b border-indigo-100 flex justify-between items-center">
+                            <span class="bg-indigo-600 text-white px-3 py-1 rounded-lg text-sm font-bold">សំណួរទី ${this.currentIndex + 1}</span>
+                            <button onclick="quizManager.speak('${data.audio}')" class="text-indigo-600 hover:scale-110 transition-transform">
+                                <i class="fas fa-volume-up text-2xl"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="mb-6">
+                                <h3 id="question-text" class="korean text-xl font-bold text-gray-800 leading-relaxed whitespace-pre-line">${data.q}</h3>
+                                <p id="trans-text" class="mt-4 text-gray-600 hidden leading-relaxed border-l-4 border-yellow-400 pl-4">${data.translation}</p>
+                            </div>
+                            
+                            <div id="options-grid" class="space-y-2">
+                                ${optionsHtml}
+                            </div>
+
+                            <div id="explanation-box" class="mt-6 p-5 bg-green-50 rounded-2xl border border-green-100 hidden">
+                                <h4 class="font-bold text-green-800 mb-2 flex items-center">
+                                    <i class="fas fa-check-circle mr-2"></i> ការពន្យល់៖
+                                </h4>
+                                <p class="text-green-900 text-sm leading-relaxed">${data.explain}</p>
+                                <button onclick="quizManager.next()" class="w-full mt-4 bg-indigo-600 text-white font-bold py-3 rounded-xl shadow-lg">
+                                    សំណួរបន្ទាប់ <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            checkAnswer(idx) {
+                if (this.isAnswered) return;
+                this.isAnswered = true;
+                const data = quizData[this.currentIndex];
+                const isCorrect = idx === data.correct;
+                
+                if (isCorrect) this.score++;
+                this.userAnswers.push({ qIndex: this.currentIndex, userChoice: idx, correct: isCorrect });
+
+                // UI Updates
+                const btns = document.querySelectorAll('.option-btn');
+                btns.forEach((btn, i) => {
+                    btn.disabled = true;
+                    if (i === data.correct) btn.classList.add('correct');
+                    else if (i === idx) btn.classList.add('incorrect');
+                });
+
+                document.getElementById('trans-text').classList.remove('hidden');
+                document.getElementById('explanation-box').classList.remove('hidden');
+                data.optTrans.forEach((t, i) => document.getElementById(`hint-${i}`).classList.remove('hidden'));
+                
+                document.getElementById('score-display').innerText = `ពិន្ទុ: ${this.score}/${quizData.length}`;
+            },
+
+            next() {
+                this.currentIndex++;
+                if (this.currentIndex < quizData.length) {
+                    this.renderQuestion();
+                } else {
+                    this.showResult();
+                }
+            },
+
+            usePowerUp(type) {
+                if (this.isAnswered) return;
+                
+                if (type === 'translate') {
+                    document.getElementById('trans-text').classList.toggle('hidden');
+                } else if (type === 'fiftyFifty') {
+                    const data = quizData[this.currentIndex];
+                    let hiddenCount = 0;
+                    const options = [0, 1, 2, 3].filter(i => i !== data.correct);
+                    // Shuffle distractors
+                    options.sort(() => Math.random() - 0.5);
+                    options.slice(0, 2).forEach(idx => {
+                        document.getElementById(`opt-${idx}`).style.opacity = '0.3';
+                        document.getElementById(`opt-${idx}`).onclick = null;
+                    });
+                } else if (type === 'hint') {
+                    quizData[this.currentIndex].optTrans.forEach((t, i) => {
+                        document.getElementById(`hint-${i}`).classList.remove('hidden');
+                    });
+                }
+            },
+
+            speak(text) {
+                // Try Google TTS first
+                const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=ko&client=tw-ob`;
+                const audio = new Audio(googleTtsUrl);
+                
+                audio.play().catch(() => {
+                    // Fallback to Web Speech API
+                    const msg = new SpeechSynthesisUtterance();
+                    msg.text = text;
+                    msg.lang = 'ko-KR';
+                    window.speechSynthesis.speak(msg);
+                });
+            },
+
+            showResult() {
+                document.getElementById('powerups').classList.add('hidden');
+                const container = document.getElementById('quiz-container');
+                const percent = Math.round((this.score / quizData.length) * 100);
+                
+                let gradeMsg = "ព្យាយាមម្តងទៀត!";
+                let gradeColor = "text-red-600";
+                if (percent >= 80) { gradeMsg = "ល្អឥតខ្ចោះ!"; gradeColor = "text-green-600"; }
+                else if (percent >= 50) { gradeMsg = "ល្អបង្គួរ!"; gradeColor = "text-blue-600"; }
+
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl shadow-xl p-8 text-center animate-fadeIn">
+                        <h2 class="text-3xl font-bold mb-2">លទ្ធផលតេស្ត</h2>
+                        <div class="text-6xl font-black ${gradeColor} my-6">${percent}%</div>
+                        <p class="text-xl mb-6 font-bold">${gradeMsg}</p>
+                        <p class="text-gray-600 mb-8">អ្នកឆ្លើយត្រូវ ${this.score} ក្នុងចំណោម ${quizData.length} សំណួរ</p>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <button onclick="location.reload()" class="bg-gray-100 text-gray-800 font-bold py-4 rounded-2xl hover:bg-gray-200 transition">
+                                ធ្វើតេស្តឡើងវិញ
+                            </button>
+                            <button onclick="quizManager.review()" class="bg-indigo-600 text-white font-bold py-4 rounded-2xl hover:bg-indigo-700 transition shadow-lg">
+                                ពិនិត្យចម្លើយ
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            review() {
+                const container = document.getElementById('quiz-container');
+                let reviewHtml = `<h2 class="text-2xl font-bold mb-6 px-2">ត្រួតពិនិត្យឡើងវិញ</h2>`;
+                
+                this.userAnswers.forEach((ans, i) => {
+                    const data = quizData[ans.qIndex];
+                    reviewHtml += `
+                        <div class="bg-white rounded-2xl shadow-sm p-5 mb-4 border-l-8 ${ans.correct ? 'border-green-500' : 'border-red-500'}">
+                            <div class="flex justify-between mb-2">
+                                <span class="font-bold text-sm text-gray-500">សំណួរទី ${i + 1}</span>
+                                ${ans.correct ? '<i class="fas fa-check-circle text-green-500"></i>' : '<i class="fas fa-times-circle text-red-500"></i>'}
+                            </div>
+                            <p class="korean font-medium mb-2">${data.q.split('\n')[0]}</p>
+                            <p class="text-sm text-gray-600 mb-3">${data.translation.split('\n')[0]}</p>
+                            <div class="text-sm">
+                                <p class="text-green-700 font-bold">ចម្លើយត្រូវ៖ ${data.options[data.correct]} (${data.optTrans[data.correct]})</p>
+                                ${!ans.correct ? `<p class="text-red-700">ចម្លើយរបស់អ្នក៖ ${data.options[ans.userChoice]}</p>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                reviewHtml += `<button onclick="location.reload()" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-2xl mt-4">ត្រឡប់ទៅដើម</button>`;
+                container.innerHTML = reviewHtml;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+
+    </script>
+</body>
+</html>
